@@ -82,14 +82,15 @@ body {
   transition:color 0.2s;line-height:1;
 }
 .nav-btn:hover{color:#fff}
-.gear-btn {
+.fs-btn {
   background:none;border:none;
-  color:rgba(255,255,255,0.45);
-  cursor:pointer;font-size:17px;
-  padding:2px 5px;margin-left:4px;
-  transition:color 0.2s;
+  color:rgba(255,255,255,0.55);
+  cursor:pointer;font-size:15px;
+  padding:2px 6px;margin-left:4px;
+  transition:color 0.2s;line-height:1;
+  font-family:Arial;
 }
-.gear-btn:hover{color:#fff}
+.fs-btn:hover{color:#fff}
 
 /* ── SETTINGS OVERLAY ── */
 #settings-overlay {
@@ -1165,21 +1166,9 @@ a.s5-res-tag:hover{background:rgba(14,93,246,0.35);border-color:rgba(14,93,246,0
     <button class="nav-btn" id="btn-prev">&#8592;</button>
     <div id="nav-pills"></div>
     <button class="nav-btn" id="btn-next">&#8594;</button>
-    <button class="gear-btn" id="gear-btn" title="Settings">&#9881;</button>
+    <button class="fs-btn" id="fs-btn" title="Toggle fullscreen">&#x26F6;</button>
   </div>
 
-  <!-- SETTINGS OVERLAY -->
-  <div id="settings-overlay">
-    <div class="settings-modal">
-      <h3>Claude API Settings</h3>
-      <p>Optionally add a Claude API key to enable AI-powered summaries for group discussion notes on slides 7 and 8.</p>
-      <input type="password" id="api-key-input" placeholder="sk-ant-api03-..." autocomplete="off">
-      <div class="settings-row">
-        <button class="btn-save" id="save-api-btn">Save Key</button>
-        <button class="btn-cancel" id="cancel-api-btn">Cancel</button>
-      </div>
-    </div>
-  </div>
 
 </div><!-- /stage -->
 
@@ -1493,26 +1482,24 @@ function setupTimeline() {
   setupAddBtn();
 }
 
-/* ── SETTINGS ── */
+/* ── FULLSCREEN ── */
 function setupSettings() {
-  const overlay = document.getElementById('settings-overlay');
-  const input = document.getElementById('api-key-input');
-  input.value = apiKey;
-
-  document.getElementById('gear-btn').addEventListener('click', e => {
+  const btn = document.getElementById('fs-btn');
+  btn.addEventListener('click', e => {
     e.stopPropagation();
-    overlay.classList.toggle('show');
+    if (!document.fullscreenElement) {
+      document.documentElement.requestFullscreen().catch(() => {});
+      btn.innerHTML = '&#x2715;';
+      btn.title = 'Exit fullscreen';
+    } else {
+      document.exitFullscreen().catch(() => {});
+    }
   });
-  document.getElementById('save-api-btn').addEventListener('click', () => {
-    apiKey = input.value.trim();
-    localStorage.setItem('ocsta-api-key', apiKey);
-    overlay.classList.remove('show');
-  });
-  document.getElementById('cancel-api-btn').addEventListener('click', () => {
-    overlay.classList.remove('show');
-  });
-  overlay.addEventListener('click', e => {
-    if (e.target === overlay) overlay.classList.remove('show');
+  document.addEventListener('fullscreenchange', () => {
+    if (!document.fullscreenElement) {
+      btn.innerHTML = '&#x26F6;';
+      btn.title = 'Toggle fullscreen';
+    }
   });
 }
 </script>
